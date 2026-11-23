@@ -5,7 +5,7 @@ from pydantic import BaseModel
 class HealthResponse(BaseModel):
     healthy: bool
 
-app = FastAPI(title = settings.app_name)
+app = FastAPI(title=settings.app_name)
 
 @app.get("/health")
 def health_check() -> HealthResponse:
