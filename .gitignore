@@ -1,0 +1,27 @@
+Project_Information.pdf
+.env
+notes.md
+failure.md
+architectural_decisions.md
+viz.excalidraw
+
+# Python Environment and generated files
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environment files
+.env.*
+!.env.example
+
+# Logs
+*.log
