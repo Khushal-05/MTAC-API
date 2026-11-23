@@ -5,6 +5,10 @@ failure.md
 architectural_decisions.md
 viz.excalidraw
 
+.vscode/
+.idea/
+.DS_Store/
+
 # Python Environment and generated files
 venv/
 .venv/
