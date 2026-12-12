@@ -1,7 +1,7 @@
 fastapi
 pydantic[email]
 uvicorn[standard]
-sqlalchemy
+sqlalchemy[asyncio]
 alembic
 pydantic-settings
 psycopg[binary]
