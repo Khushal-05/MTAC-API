@@ -1,6 +1,6 @@
 import uuid
 from typing import TYPE_CHECKING
-from sqlalchemy import Uuid, Enum as SAEnum, UniqueConstraint, ForeignKey, ForeignKeyConstraint
+from sqlalchemy import text, Uuid, Enum as SAEnum, UniqueConstraint, ForeignKey, ForeignKeyConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, UUIDPrimaryKeyMixin, TimestampMixin
@@ -19,13 +19,13 @@ class TeamMembership(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ForeignKeyConstraint(["team_id", "tenant_id"], ["teams.id", "teams.tenant_id"], ondelete="RESTRICT"),
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), index=True, nullable=False)
 
     team_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), index=True, nullable=False)
 
-    role: Mapped[TeamRole] = mapped_column(SAEnum(TeamRole, name="team_role_name", create_constraint=True), default=TeamRole.TEAM_MEMBER, nullable=False)
+    role: Mapped[TeamRole] = mapped_column(SAEnum(TeamRole, name="team_role_name", create_constraint=True), default=TeamRole.TEAM_MEMBER, server_default=text(f"'{TeamRole.TEAM_MEMBER.name}'"), nullable=False)
 
     # ================relationships=======================
 

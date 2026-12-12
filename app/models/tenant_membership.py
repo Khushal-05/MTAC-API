@@ -1,6 +1,6 @@
 import uuid
 from typing import TYPE_CHECKING
-from sqlalchemy import Uuid, ForeignKey, UniqueConstraint, Enum as SAEnum
+from sqlalchemy import text, Uuid, ForeignKey, UniqueConstraint, Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -16,13 +16,12 @@ class TenantMembership(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint("user_id", "tenant_id", name="uq_tenant_user_membership"),
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), index=True, nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="RESTRICT"), index=True, nullable=False)
 
     role: Mapped[TenantRole] = mapped_column(
-        SAEnum(TenantRole, name="tenant_role_enum", create_constraint=True), default=TenantRole.TENANT_MEMBER,
-        nullable=False
+        SAEnum(TenantRole, name="tenant_role_enum", create_constraint=True), default=TenantRole.TENANT_MEMBER, server_default=text(f"'{TenantRole.TENANT_MEMBER.name}'"), nullable=False
     )
 
     # Relationships

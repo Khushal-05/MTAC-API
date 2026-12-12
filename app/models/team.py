@@ -19,7 +19,7 @@ class Team(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint("id", "tenant_id", name="uq_tenant_team_id"),
     )
 
-    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False, index=True)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False)
 
     name: Mapped[str] = mapped_column(String(150), nullable=False)
 

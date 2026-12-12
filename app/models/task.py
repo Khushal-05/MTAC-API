@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
-from sqlalchemy import Enum as SAEnum, Uuid, String, Text, DateTime, ForeignKey, ForeignKeyConstraint
+from sqlalchemy import Enum as SAEnum, text, Uuid, String, Text, DateTime, ForeignKey, ForeignKeyConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -25,9 +25,9 @@ class Task(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
-    status: Mapped[TaskStatus] = mapped_column(SAEnum(TaskStatus, name="task_status_enum", create_constraint=True), default=TaskStatus.TODO, nullable=False)
+    status: Mapped[TaskStatus] = mapped_column(SAEnum(TaskStatus, name="task_status_enum", create_constraint=True), default=TaskStatus.TODO, server_default=text(f"'{TaskStatus.TODO.name}'"), nullable=False)
 
-    priority: Mapped[TaskPriority] = mapped_column(SAEnum(TaskPriority, name="task_priority_enum", create_constraint=True), default=TaskPriority.MEDIUM, nullable=False)
+    priority: Mapped[TaskPriority] = mapped_column(SAEnum(TaskPriority, name="task_priority_enum", create_constraint=True), default=TaskPriority.MEDIUM, server_default=text(f"'{TaskPriority.MEDIUM.name}'"), nullable=False)
 
     assigned_to_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
 
