@@ -1,8 +1,8 @@
 """Initial database schema
 
-Revision ID: 25a1321a699c
+Revision ID: 4b6e3b8be615
 Revises: 
-Create Date: 2026-12-12 21:14:05.265675
+Create Date: 2026-12-14 22:31:56.009743
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '25a1321a699c'
+revision: str = '4b6e3b8be615'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -78,7 +78,7 @@ def upgrade() -> None:
     sa.Column('user_id', sa.Uuid(), nullable=False),
     sa.Column('tenant_id', sa.Uuid(), nullable=False),
     sa.Column('team_id', sa.Uuid(), nullable=False),
-    sa.Column('role', sa.Enum('TEAM_ADMIN', 'TEAM_MEMBER', name='team_role_name', create_constraint=True), server_default=sa.text("'TEAM_MEMBER'"), nullable=False),
+    sa.Column('role', sa.Enum('TEAM_ADMIN', 'TEAM_MEMBER', name='team_role_enum', create_constraint=True), server_default=sa.text("'TEAM_MEMBER'"), nullable=False),
     sa.Column('id', sa.Uuid(), server_default=sa.text('gen_random_uuid()'), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
@@ -135,4 +135,8 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_tenants_created_by_user_id'), table_name='tenants')
     op.drop_table('tenants')
     op.drop_table('users')
+    op.execute("DROP TYPE IF EXISTS task_priority_enum")
+    op.execute("DROP TYPE IF EXISTS task_status_enum")
+    op.execute("DROP TYPE IF EXISTS team_role_enum")
+    op.execute("DROP TYPE IF EXISTS tenant_role_enum")
     # ### end Alembic commands ###
