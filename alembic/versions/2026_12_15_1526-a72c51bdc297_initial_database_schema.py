@@ -1,8 +1,8 @@
 """Initial database schema
 
-Revision ID: 4b6e3b8be615
+Revision ID: a72c51bdc297
 Revises: 
-Create Date: 2026-12-14 22:31:56.009743
+Create Date: 2026-12-15 15:26:36.620015
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '4b6e3b8be615'
+revision: str = 'a72c51bdc297'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -64,7 +64,7 @@ def upgrade() -> None:
     op.create_table('tenant_memberships',
     sa.Column('user_id', sa.Uuid(), nullable=False),
     sa.Column('tenant_id', sa.Uuid(), nullable=False),
-    sa.Column('role', sa.Enum('TENANT_ADMIN', 'TENANT_MEMBER', name='tenant_role_enum', create_constraint=True), server_default=sa.text("'TENANT_MEMBER'"), nullable=False),
+    sa.Column('role', sa.Enum('tenant_admin', 'tenant_member', name='role', native_enum=False, create_constraint=True), server_default=sa.text("'tenant_member'"), nullable=False),
     sa.Column('id', sa.Uuid(), server_default=sa.text('gen_random_uuid()'), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
@@ -78,7 +78,7 @@ def upgrade() -> None:
     sa.Column('user_id', sa.Uuid(), nullable=False),
     sa.Column('tenant_id', sa.Uuid(), nullable=False),
     sa.Column('team_id', sa.Uuid(), nullable=False),
-    sa.Column('role', sa.Enum('TEAM_ADMIN', 'TEAM_MEMBER', name='team_role_enum', create_constraint=True), server_default=sa.text("'TEAM_MEMBER'"), nullable=False),
+    sa.Column('role', sa.Enum('team_admin', 'team_member', name='role', native_enum=False, create_constraint=True), server_default=sa.text("'team_member'"), nullable=False),
     sa.Column('id', sa.Uuid(), server_default=sa.text('gen_random_uuid()'), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
@@ -96,8 +96,8 @@ def upgrade() -> None:
     sa.Column('team_id', sa.Uuid(), nullable=False),
     sa.Column('title', sa.String(length=255), nullable=False),
     sa.Column('description', sa.Text(), nullable=True),
-    sa.Column('status', sa.Enum('TODO', 'IN_PROGRESS', 'COMPLETED', name='task_status_enum', create_constraint=True), server_default=sa.text("'TODO'"), nullable=False),
-    sa.Column('priority', sa.Enum('LOW', 'MEDIUM', 'HIGH', name='task_priority_enum', create_constraint=True), server_default=sa.text("'MEDIUM'"), nullable=False),
+    sa.Column('status', sa.Enum('todo', 'in_progress', 'completed', name='status', native_enum=False, create_constraint=True), server_default=sa.text("'todo'"), nullable=False),
+    sa.Column('priority', sa.Enum('low', 'medium', 'high', name='priority', native_enum=False, create_constraint=True), server_default=sa.text("'medium'"), nullable=False),
     sa.Column('assigned_to_user_id', sa.Uuid(), nullable=True),
     sa.Column('created_by_user_id', sa.Uuid(), nullable=False),
     sa.Column('due_date', sa.DateTime(timezone=True), nullable=True),
@@ -105,7 +105,7 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['assigned_to_user_id', 'team_id', 'tenant_id'], ['team_memberships.user_id', 'team_memberships.team_id', 'team_memberships.tenant_id'], name=op.f('fk_tasks_assigned_to_user_id_team_id_tenant_id_team_memberships'), ondelete='RESTRICT'),
-    sa.ForeignKeyConstraint(['assigned_to_user_id'], ['users.id'], name=op.f('fk_tasks_assigned_to_user_id_users'), ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['assigned_to_user_id'], ['users.id'], name=op.f('fk_tasks_assigned_to_user_id_users'), ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['created_by_user_id'], ['users.id'], name=op.f('fk_tasks_created_by_user_id_users'), ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['team_id', 'tenant_id'], ['teams.id', 'teams.tenant_id'], name=op.f('fk_tasks_team_id_tenant_id_teams'), ondelete='RESTRICT'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_tasks'))
@@ -135,8 +135,4 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_tenants_created_by_user_id'), table_name='tenants')
     op.drop_table('tenants')
     op.drop_table('users')
-    op.execute("DROP TYPE IF EXISTS task_priority_enum")
-    op.execute("DROP TYPE IF EXISTS task_status_enum")
-    op.execute("DROP TYPE IF EXISTS team_role_enum")
-    op.execute("DROP TYPE IF EXISTS tenant_role_enum")
     # ### end Alembic commands ###

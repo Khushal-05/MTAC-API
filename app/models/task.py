@@ -25,11 +25,35 @@ class Task(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
-    status: Mapped[TaskStatus] = mapped_column(SAEnum(TaskStatus, name="task_status_enum", create_constraint=True), default=TaskStatus.TODO, server_default=text(f"'{TaskStatus.TODO.name}'"), nullable=False)
+    status: Mapped[TaskStatus] = mapped_column(
+        SAEnum(
+            TaskStatus, 
+            name="status", 
+            create_constraint=True,
+            native_enum=False,
+            values_callable=lambda obj: [e.value for e in obj],
+            validate_strings=True,
+        ), 
+        default=TaskStatus.TODO, 
+        server_default=text(f"'{TaskStatus.TODO.value}'"), 
+        nullable=False
+    )
 
-    priority: Mapped[TaskPriority] = mapped_column(SAEnum(TaskPriority, name="task_priority_enum", create_constraint=True), default=TaskPriority.MEDIUM, server_default=text(f"'{TaskPriority.MEDIUM.name}'"), nullable=False)
+    priority: Mapped[TaskPriority] = mapped_column(
+        SAEnum(
+            TaskPriority, 
+            name="priority", 
+            create_constraint=True,
+            native_enum=False,
+            values_callable=lambda obj: [e.value for e in obj],
+            validate_strings=True,
+        ), 
+        default=TaskPriority.MEDIUM, 
+        server_default=text(f"'{TaskPriority.MEDIUM.value}'"), 
+        nullable=False
+    )
 
-    assigned_to_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
+    assigned_to_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), index=True, nullable=True)
 
     created_by_user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), index=True, nullable=False)
 

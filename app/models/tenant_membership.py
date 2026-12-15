@@ -21,7 +21,17 @@ class TenantMembership(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("tenants.id", ondelete="RESTRICT"), index=True, nullable=False)
 
     role: Mapped[TenantRole] = mapped_column(
-        SAEnum(TenantRole, name="tenant_role_enum", create_constraint=True), default=TenantRole.TENANT_MEMBER, server_default=text(f"'{TenantRole.TENANT_MEMBER.name}'"), nullable=False
+        SAEnum(
+            TenantRole, 
+            name="role", 
+            create_constraint=True,
+            native_enum=False,
+            values_callable=lambda obj: [e.value for e in obj],
+            validate_strings=True,
+        ), 
+        default=TenantRole.TENANT_MEMBER, 
+        server_default=text(f"'{TenantRole.TENANT_MEMBER.value}'"), 
+        nullable=False,
     )
 
     # Relationships

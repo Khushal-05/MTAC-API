@@ -36,7 +36,7 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     assigned_tasks: Mapped[List["Task"]] = relationship(
         back_populates="assignee",
         foreign_keys="Task.assigned_to_user_id",
-        passive_deletes=True
+        passive_deletes="all"
     )
 
     created_tasks: Mapped[List["Task"]] = relationship(

@@ -25,7 +25,19 @@ class TeamMembership(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     team_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), index=True, nullable=False)
 
-    role: Mapped[TeamRole] = mapped_column(SAEnum(TeamRole, name="team_role_enum", create_constraint=True), default=TeamRole.TEAM_MEMBER, server_default=text(f"'{TeamRole.TEAM_MEMBER.name}'"), nullable=False)
+    role: Mapped[TeamRole] = mapped_column(
+        SAEnum(
+            TeamRole, 
+            name="role", 
+            create_constraint=True,
+            native_enum=False,
+            values_callable=lambda obj: [e.value for e in obj],
+            validate_strings=True,
+        ), 
+        default=TeamRole.TEAM_MEMBER, 
+        server_default=text(f"'{TeamRole.TEAM_MEMBER.value}'"), 
+        nullable=False
+    )
 
     # ================relationships=======================
 
