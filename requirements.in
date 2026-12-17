@@ -5,3 +5,5 @@ sqlalchemy[asyncio]
 alembic
 pydantic-settings
 psycopg[binary]
+pwdlib[argon2]
+pyjwt[crypto]

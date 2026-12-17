@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import DateTime, Uuid, func, text, MetaData
+
+from sqlalchemy import DateTime, MetaData, Uuid, func, text
 from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -12,8 +13,10 @@ NAMING_CONVENTION = {
     "pk": "pk_%(table_name)s",
 }
 
+
 class Base(AsyncAttrs, DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
 
 class UUIDPrimaryKeyMixin:
     id: Mapped[uuid.UUID] = mapped_column(
@@ -22,6 +25,7 @@ class UUIDPrimaryKeyMixin:
         default=uuid.uuid4,
         server_default=text("gen_random_uuid()"),
     )
+
 
 class TimestampMixin:
     created_at: Mapped[datetime] = mapped_column(
