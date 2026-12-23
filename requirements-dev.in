@@ -1,2 +1,5 @@
 -c requirements.txt
 ruff
+pytest
+pytest-asyncio
+httpx
