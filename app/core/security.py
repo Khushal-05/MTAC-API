@@ -11,7 +11,7 @@ from app.schemas.security import TokenPayload
 
 
 class TokenInvalidationError(Exception):
-    pass
+    """Domain Exception raised when a JWT fails signature or claim validation"""
 
 password_hash = PasswordHash.recommended()
 
