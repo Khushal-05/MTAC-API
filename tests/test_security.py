@@ -20,6 +20,7 @@ TEST_SECRET_KEY = "test-secret-key-at-least-32-bytes-long"
 
 # =========== password hashing and verification tests==============
 
+
 def test_password_hashing() -> None:
     plaintext = "TopSecretPass1!2@3#"
     hashed = get_password_hash(plaintext)
@@ -28,16 +29,19 @@ def test_password_hashing() -> None:
     assert isinstance(hashed, str)
     assert len(hashed) > 0
 
+
 def test_verify_correct_password() -> None:
     plaintext = "TopSecretPass1!2@3#"
     hashed = get_password_hash(plaintext)
 
     assert verify_password(plaintext, hashed) is True
 
+
 def test_verify_incorrect_password() -> None:
     hashed = get_password_hash("SuperSecretPass123!")
 
     assert verify_password("WrongPass123", hashed) is False
+
 
 def test_unique_password_salts() -> None:
     plaintext = "TopSecretPass123!"
@@ -48,7 +52,9 @@ def test_unique_password_salts() -> None:
     assert verify_password(plaintext, hashed_A) is True
     assert verify_password(plaintext, hashed_B) is True
 
+
 # ============= JWT creation and Decoding Tests=================
+
 
 def test_create_and_decode_access_token() -> None:
     user_id = uuid.uuid4()
@@ -59,6 +65,7 @@ def test_create_and_decode_access_token() -> None:
     assert payload.sub == user_id
     assert isinstance(payload.sub, uuid.UUID)
     assert payload.type == "access"
+
 
 def test_decode_expired_token_raises_error() -> None:
     user_id = uuid.uuid4()
@@ -78,6 +85,7 @@ def test_decode_expired_token_raises_error() -> None:
     with pytest.raises(TokenInvalidationError):
         decode_access_token(token=expired_token, secret_key=TEST_SECRET_KEY)
 
+
 def test_decode_token_with_wrong_secret_raises_error() -> None:
     user_id = uuid.uuid4()
     token = create_access_token(user_id=user_id, secret_key=TEST_SECRET_KEY)
@@ -88,12 +96,14 @@ def test_decode_token_with_wrong_secret_raises_error() -> None:
             secret_key="completely-different-wrong-secret-key-32b",
         )
 
+
 def test_decode_malformed_token_raises_error() -> None:
     with pytest.raises(TokenInvalidationError):
         decode_access_token(
             token="not.a.valid.jwt.token",
             secret_key=TEST_SECRET_KEY,
         )
+
 
 def test_decode_refresh_token_as_access_token_raises_error() -> None:
     now = datetime.now(UTC)
@@ -112,6 +122,7 @@ def test_decode_refresh_token_as_access_token_raises_error() -> None:
 
     with pytest.raises(TokenInvalidationError):
         decode_access_token(token=refresh_token, secret_key=TEST_SECRET_KEY)
+
 
 @pytest.mark.parametrize("missing_claim", ["sub", "type", "iat", "exp"])
 def test_decode_token_missing_required_claim_raises_error(missing_claim: str) -> None:
@@ -136,6 +147,7 @@ def test_decode_token_missing_required_claim_raises_error(missing_claim: str) ->
     with pytest.raises(TokenInvalidationError):
         decode_access_token(token=incomplete_token, secret_key=TEST_SECRET_KEY)
 
+
 def test_decode_future_token_raises_error() -> None:
     now = datetime.now(UTC)
     user_id = uuid.uuid4()
@@ -155,6 +167,7 @@ def test_decode_future_token_raises_error() -> None:
     with pytest.raises(TokenInvalidationError):
         decode_access_token(token=future_token, secret_key=TEST_SECRET_KEY)
 
+
 def test_decode_token_with_invalid_subject_raises_error() -> None:
     now = datetime.now(UTC)
     invalid_sub_payload = {
@@ -172,19 +185,17 @@ def test_decode_token_with_invalid_subject_raises_error() -> None:
     with pytest.raises(TokenInvalidationError):
         decode_access_token(token=invalid_sub_token, secret_key=TEST_SECRET_KEY)
 
+
 def test_tampered_token() -> None:
     user_id = uuid.uuid4()
     untampered_token = create_access_token(user_id=user_id, secret_key=TEST_SECRET_KEY)
 
     header, _, signature = untampered_token.split(".")
 
-    tampered_claims = {
-        "sub": "00000-000-4000",
-        "exp": 999999
-    }
-    tampered_payload = base64.urlsafe_b64encode(
-        json.dumps(tampered_claims).encode()
-    ).rstrip(b"=").decode()
+    tampered_claims = {"sub": "00000-000-4000", "exp": 999999}
+    tampered_payload = (
+        base64.urlsafe_b64encode(json.dumps(tampered_claims).encode()).rstrip(b"=").decode()
+    )
 
     tampered_token = f"{header}.{tampered_payload}.{signature}"
 

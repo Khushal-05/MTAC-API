@@ -13,16 +13,20 @@ from app.schemas.security import TokenPayload
 class TokenInvalidationError(Exception):
     """Domain Exception raised when a JWT fails signature or claim validation"""
 
+
 password_hash = PasswordHash.recommended()
 
 algorithm = settings.jwt_algorithm
 minutes = settings.access_token_expire_minutes
 
+
 def get_password_hash(password: str) -> str:
     return password_hash.hash(password)
 
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return password_hash.verify(plain_password, hashed_password)
+
 
 def create_access_token(user_id: UUID, secret_key: str) -> str:
     now = datetime.now(UTC)
@@ -37,7 +41,8 @@ def create_access_token(user_id: UUID, secret_key: str) -> str:
         payload.model_dump(mode="json"),
         secret_key,
         algorithm=algorithm,
-        )
+    )
+
 
 def decode_access_token(token: str, secret_key: str) -> TokenPayload:
     try:

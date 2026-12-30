@@ -41,13 +41,9 @@ class Task(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ),
     )
 
-    tenant_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), index=True, nullable=False
-    )
+    tenant_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), index=True, nullable=False)
 
-    team_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), index=True, nullable=False
-    )
+    team_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), index=True, nullable=False)
 
     title: Mapped[str] = mapped_column(String(255), nullable=False)
 
@@ -95,9 +91,7 @@ class Task(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
     )
 
-    due_date: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # ============ relationships =========================
 

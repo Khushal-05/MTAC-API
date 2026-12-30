@@ -38,9 +38,7 @@ class Team(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
 
-    archived_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Relationship
 

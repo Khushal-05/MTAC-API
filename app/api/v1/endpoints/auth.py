@@ -8,6 +8,7 @@ from app.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+
 @router.post(
     "/register",
     response_model=UserRead,
@@ -24,6 +25,7 @@ async def register(payload: UserCreate, session: DbSession) -> UserRead:
         ) from exc
     return UserRead.model_validate(user)
 
+
 @router.post(
     "/login",
     response_model=Token,
@@ -39,5 +41,3 @@ async def login(payload: UserLogin, session: DbSession) -> Token:
             detail=exc.message,
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
-
-

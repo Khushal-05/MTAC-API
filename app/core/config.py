@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, PostgresDsn, SecretStr, model_validator
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     environment: Literal["development", "testing", "production"] = "development"
     debug: bool = False
     database_url: PostgresDsn
+    redis_url: RedisDsn
     secret_key: SecretStr
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(60, gt=0)
@@ -33,9 +34,7 @@ class Settings(BaseSettings):
             if self.debug:
                 raise ValueError("DEBUG cannot be True in production")
             if self.access_token_expire_minutes > 1440:
-                raise ValueError(
-                    "ACCESS_TOKEN_EXPIRE_MINUTES cannot exceed 24 hours in production"
-                )
+                raise ValueError("ACCESS_TOKEN_EXPIRE_MINUTES cannot exceed 24 hours in production")
             if len(raw_secret.encode("utf-8")) < 32:
                 raise ValueError("SECRET_KEY must be at least 32 bytes in production")
 

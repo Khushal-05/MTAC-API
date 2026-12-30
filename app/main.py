@@ -3,11 +3,13 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from redis.asyncio import Redis
 from sqlalchemy import text
 
 from app.api.v1.api import api_router
 from app.api.v1.endpoints.health import router as health_router
 from app.core.config import settings
+from app.db.redis import create_redis_client
 from app.db.session import engine
 from app.schemas.health import HealthResponse
 
@@ -21,17 +23,30 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-
+    redis_client: Redis | None = None
     try:
         logger.info("Starting up: verifying database connection pool...")
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
         logger.info("Database Connection verified.")
+
+        redis_client = create_redis_client()
+        await redis_client.ping()
+        app.state.redis = redis_client
+        logger.info("Redis Connection verified and pool initialized.")
+
         yield
+
     finally:
-        logger.info("Shutting Down: disposing database engine...")
-        await engine.dispose()
-        logger.info("Database engine disposed cleanly.")
+        try:
+            if redis_client is not None:
+                logger.info("Shutting Down: Closing redis connection pool...")
+                await redis_client.aclose()
+                logger.info("Redis connection pool closed.")
+        finally:
+            logger.info("Shutting Down: disposing database engine...")
+            await engine.dispose()
+            logger.info("Database engine disposed cleanly.")
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)

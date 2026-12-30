@@ -15,9 +15,7 @@ if TYPE_CHECKING:
 
 class TenantMembership(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "tenant_memberships"
-    __table_args__ = (
-        UniqueConstraint("user_id", "tenant_id", name="uq_tenant_user_membership"),
-    )
+    __table_args__ = (UniqueConstraint("user_id", "tenant_id", name="uq_tenant_user_membership"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False

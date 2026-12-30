@@ -10,16 +10,15 @@ def normalize_email(value: object) -> object:
         return value.strip().lower()
     return value
 
-NormalizedEmail = Annotated[
-    EmailStr,
-    BeforeValidator(normalize_email),
-    Field(max_length=255)
-]
+
+NormalizedEmail = Annotated[EmailStr, BeforeValidator(normalize_email), Field(max_length=255)]
+
 
 class UserCreate(BaseModel):
     email: NormalizedEmail
     full_name: str = Field(max_length=150)
     password: str = Field(min_length=8, max_length=128)
+
 
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -29,6 +28,7 @@ class UserRead(BaseModel):
     full_name: str
     is_active: bool
     created_at: datetime
+
 
 class UserLogin(BaseModel):
     email: NormalizedEmail

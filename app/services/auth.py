@@ -14,6 +14,7 @@ from app.schemas.user import UserCreate, UserLogin
 
 _DUMMY_HASH = get_password_hash("dummy-timing-protection-password")
 
+
 class AuthService:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
@@ -43,9 +44,9 @@ class AuthService:
         except IntegrityError as exc:
             await self.session.rollback()
             orig = exc.orig
-            if(
+            if (
                 isinstance(orig, UniqueViolation)
-                and  getattr(orig.diag, "constraint_name", None) == "uq_users_email"
+                and getattr(orig.diag, "constraint_name", None) == "uq_users_email"
             ):
                 raise ConflictError("A user with this email already exists") from exc
             raise
@@ -56,18 +57,13 @@ class AuthService:
     async def authenticate_user(self, payload: UserLogin) -> Token:
         normalized_email = str(payload.email).strip().lower()
 
-        user = await self.session.scalar(
-            select(User).where(User.email == normalized_email)
-        )
+        user = await self.session.scalar(select(User).where(User.email == normalized_email))
 
         target_hash = user.hashed_password if user is not None else _DUMMY_HASH
-        is_valid = await asyncio.to_thread(
-            verify_password, payload.password, target_hash
-        )
+        is_valid = await asyncio.to_thread(verify_password, payload.password, target_hash)
 
         if user is None or not is_valid or not user.is_active:
             raise AuthenticationError("Invalid email or password")
-
 
         access_token = create_access_token(
             user_id=user.id,
@@ -77,5 +73,5 @@ class AuthService:
         return Token(
             access_token=access_token,
             token_type="bearer",
-            expires_in=(settings.access_token_expire_minutes)*60
+            expires_in=(settings.access_token_expire_minutes) * 60,
         )

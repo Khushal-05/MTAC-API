@@ -21,7 +21,4 @@ class Token(BaseModel):
         default="bearer",
         description="OAuth 2.0 token type",
     )
-    expires_in: int = Field(
-        gt=0,
-        description="Access token lifetime in seconds"
-    )
+    expires_in: int = Field(gt=0, description="Access token lifetime in seconds")

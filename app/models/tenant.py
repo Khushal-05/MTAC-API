@@ -27,18 +27,14 @@ class Tenant(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
     )
 
-    archived_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # ==============relationships=========================
     memberships: Mapped[list["TenantMembership"]] = relationship(
         back_populates="tenant", passive_deletes="all"
     )
 
-    teams: Mapped[list["Team"]] = relationship(
-        back_populates="tenant", passive_deletes="all"
-    )
+    teams: Mapped[list["Team"]] = relationship(back_populates="tenant", passive_deletes="all")
 
     creator: Mapped["User"] = relationship(
         back_populates="created_tenants", foreign_keys=[created_by_user_id]
