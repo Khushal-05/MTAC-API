@@ -135,21 +135,15 @@ async def test_expired_oldest_entry_allows_request_again(redis_client: Redis) ->
     client_ip = "203.0.113.20"
 
     assert (
-        await limiter.check_and_record(
-            scope="login", identifier=client_ip, policy=short_policy
-        )
+        await limiter.check_and_record(scope="login", identifier=client_ip, policy=short_policy)
     ).allowed is True
 
     assert (
-        await limiter.check_and_record(
-            scope="login", identifier=client_ip, policy=short_policy
-        )
+        await limiter.check_and_record(scope="login", identifier=client_ip, policy=short_policy)
     ).allowed is True
 
     assert (
-        await limiter.check_and_record(
-            scope="login", identifier=client_ip, policy=short_policy
-        )
+        await limiter.check_and_record(scope="login", identifier=client_ip, policy=short_policy)
     ).allowed is False
 
     # wait for 1-second window so the oldest entry expires

@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.api.v1.api import api_router
 from app.api.v1.endpoints.health import router as health_router
 from app.core.config import settings
+from app.core.rate_limiter import SlidingWindowRateLimiter
 from app.db.redis import create_redis_client
 from app.db.session import engine
 from app.schemas.health import HealthResponse
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         redis_client = create_redis_client()
         await redis_client.ping()
         app.state.redis = redis_client
+        app.state.rate_limiter = SlidingWindowRateLimiter(redis_client)
         logger.info("Redis Connection verified and pool initialized.")
 
         yield

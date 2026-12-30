@@ -1,6 +1,6 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import DbSession
+from app.api.deps import DbSession, enforce_login_rate_limit
 from app.core.exceptions import AuthenticationError, ConflictError
 from app.schemas.security import Token
 from app.schemas.user import UserCreate, UserLogin, UserRead
@@ -28,6 +28,7 @@ async def register(payload: UserCreate, session: DbSession) -> UserRead:
 
 @router.post(
     "/login",
+    dependencies=[Depends(enforce_login_rate_limit)],
     response_model=Token,
     status_code=status.HTTP_200_OK,
 )
